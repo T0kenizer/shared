@@ -4,6 +4,7 @@ import {
   ChipModel,
   Direction,
   EndResolution,
+  GameListScope,
   GameMode,
   GameSessionStatus,
   HandEndReason,
@@ -19,6 +20,7 @@ import {
   TurnRegime,
 } from '@/types/games.types';
 import * as Constants from '@constants/games.constants';
+import { listQuerySchema, listResponseSchema } from '@schemas/utils.schemas';
 import { z } from 'zod';
 
 /** Poker Rule Schemas */
@@ -763,3 +765,94 @@ export const resolveRoundResponseSchema = z.object({
 /** Close Game Session Schemas */
 
 export const closeGameSessionResponseSchema = gameSnapshotSchema;
+
+/** List My Games Schemas */
+
+export const gameListPlayerSchema = z.object({
+  id: z.uuid().describe('The identifier of the participant (seat)'),
+  claimed: z.boolean().describe('Whether somebody holds the seat'),
+  displayName: z
+    .string()
+    .describe(
+      'The name to show for the seat, resolved as in the game snapshot: the ' +
+        "seat's own name, else the claiming account's, else the declared one",
+    ),
+  avatarUrl: z
+    .url()
+    .nullable()
+    .describe(
+      "Absolute URL of the seat's avatar, else of the claiming account's. Null " +
+        'when there is none: the client shows its avatar placeholder.',
+    ),
+});
+
+export const gameListItemSchema = z.object({
+  id: z.uuid().describe('The session uuid'),
+  name: z.string().describe('The name the owner gave the table'),
+  mode: z.enum(GameMode).describe('The game mode'),
+  status: z
+    .enum(GameSessionStatus)
+    .describe(
+      'Where the game stands: waiting, in progress, finished or abandoned',
+    ),
+  owned: z
+    .boolean()
+    .describe(
+      'Whether the user owns the game, rather than holding a seat in it',
+    ),
+  seatCount: z.number().int().nonnegative().describe('The seats at the table'),
+  playerCount: z
+    .number()
+    .int()
+    .nonnegative()
+    .describe('The seats somebody holds'),
+  players: z
+    .array(gameListPlayerSchema)
+    .describe(
+      'The first seats of the table, at most LIST_GAMES_PLAYERS_PREVIEW of ' +
+        'them: the claimed ones first, then the free ones, each in table ' +
+        'order. `seatCount` says how many more there are.',
+    ),
+  createdAt: z.date().describe('When the game was created'),
+  lastActivityAt: z.date().describe('The last time the game was played'),
+  closedAt: z
+    .date()
+    .nullable()
+    .describe('When the game finished or was abandoned'),
+});
+
+export const activeGamesQuotaSchema = z.object({
+  count: z
+    .number()
+    .int()
+    .nonnegative()
+    .describe('The games the user owns that are waiting or in progress'),
+  max: z
+    .number()
+    .int()
+    .nonnegative()
+    .nullable()
+    .describe("The most the user's plan allows at once; null for no limit"),
+});
+
+export const listMyGamesQuerySchema = listQuerySchema(
+  Constants.LIST_GAMES_SORT_FIELDS,
+  {
+    defaultLimit: Constants.LIST_GAMES_DEFAULT_LIMIT,
+    maxLimit: Constants.LIST_GAMES_MAX_LIMIT,
+  },
+).extend({
+  scope: z
+    .enum(GameListScope)
+    .default(GameListScope.Active)
+    .describe('Which games to list, by status'),
+});
+export const listMyGamesResponseSchema = listResponseSchema(
+  gameListItemSchema,
+).extend({
+  activeGames: activeGamesQuotaSchema,
+});
+
+/** Abandon Game Session Schemas */
+
+export const abandonGameSessionResponseSchema = gameListItemSchema;
