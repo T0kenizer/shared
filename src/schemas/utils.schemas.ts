@@ -28,14 +28,16 @@ const sortedQuerySchema = <const S extends readonly [string, ...string[]]>(
   config: ListQueryConfig,
 ) =>
   paginatedQuerySchema(config).extend({
-    sort: z.enum(sortFields).optional().describe('The field to sort on'),
-    order: z.enum(SortOrder).default(SortOrder.Asc).describe('The sort order'),
+    sort: z
+      .enum(sortFields)
+      .optional()
+      .describe("The field to sort on; omitted, the list's default order"),
+    order: z
+      .enum(SortOrder)
+      .default(SortOrder.Asc)
+      .describe('The sort order, applied with `sort` only'),
   });
 
-/**
- * Builds the query schema of a list endpoint. Without sort fields, the list is
- * only paginated and accepts neither `sort` nor `order`.
- */
 export function listQuerySchema(
   sortFields: readonly [],
   config: ListQueryConfig,
