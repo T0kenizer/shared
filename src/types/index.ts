@@ -13,3 +13,8 @@ export enum SortOrder {
   Asc = 'asc',
   Desc = 'desc',
 }
+
+export interface ListSort<S extends string = string> {
+  sort: S;
+  order: SortOrder;
+}

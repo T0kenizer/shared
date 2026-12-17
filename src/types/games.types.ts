@@ -112,6 +112,20 @@ export enum GameSessionStatus {
   Abandoned = 'ABANDONED',
 }
 
+export enum GameListScope {
+  Active = 'ACTIVE',
+  Ended = 'ENDED',
+  All = 'ALL',
+}
+
+export enum GameListSortField {
+  Name = 'name',
+  Status = 'status',
+  CreatedAt = 'createdAt',
+  LastActivityAt = 'lastActivityAt',
+  ClosedAt = 'closedAt',
+}
+
 export enum ParticipantRole {
   Host = 'HOST',
   Player = 'PLAYER',
@@ -298,4 +312,20 @@ export type ResolveRoundResponse = z.infer<
 
 export type CloseGameSessionResponse = z.infer<
   typeof Schemas.closeGameSessionResponseSchema
+>;
+
+/** List My Games Types */
+
+export type GameListItem = z.infer<typeof Schemas.gameListItemSchema>;
+export type GameListPlayer = z.infer<typeof Schemas.gameListPlayerSchema>;
+export type ActiveGamesQuota = z.infer<typeof Schemas.activeGamesQuotaSchema>;
+export type ListMyGamesQuery = z.infer<typeof Schemas.listMyGamesQuerySchema>;
+export type ListMyGamesResponse = z.infer<
+  typeof Schemas.listMyGamesResponseSchema
+>;
+
+/** Abandon Game Session Types */
+
+export type AbandonGameSessionResponse = z.infer<
+  typeof Schemas.abandonGameSessionResponseSchema
 >;
